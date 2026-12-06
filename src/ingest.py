@@ -81,6 +81,5 @@ def ingest_carts() -> None:
 if __name__ == "__main__":
     # Allow optional command‑line argument to override the API URL (useful for testing)
     if len(sys.argv) > 1:
-        global API_URL
-        API_URL = sys.argv[1]
+        API_URL = sys.argv[1]  # Direct assignment; no need for a global statement at module level
     ingest_carts()

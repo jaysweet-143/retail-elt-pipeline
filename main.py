@@ -22,17 +22,17 @@ def run_pipeline() -> None:
     """
     start_time = time.time()
 
-    print("[STEP] 1️⃣  Ingesting raw carts → data/bronze/carts_raw.json")
+    print("[STEP 1] Ingesting raw carts -> data/bronze/carts_raw.json")
     ingest_carts()
-    print("[STEP] ✅ Ingest completed\n")
+    print("[OK] Ingest completed\n")
 
-    print("[STEP] 2️⃣  Transforming to line‑item parquet → data/silver/cart_items.parquet")
+    print("[STEP 2] Transforming to line-item parquet -> data/silver/cart_items.parquet")
     transform_carts()
-    print("[STEP] ✅ Transform completed\n")
+    print("[OK] Transform completed\n")
 
-    print("[STEP] 3️⃣  Loading into PostgreSQL and building Gold view")
+    print("[STEP 3] Loading into PostgreSQL and building Gold view")
     load_cart_items()
-    print("[STEP] ✅ Load completed\n")
+    print("[OK] Load completed\n")
 
     elapsed = time.time() - start_time
     print(f"[DONE] Pipeline finished in {elapsed:.2f} seconds")

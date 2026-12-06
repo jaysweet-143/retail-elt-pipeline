@@ -17,6 +17,7 @@ def load_cart_items() -> None:
     * Reads the Parquet file produced by the transform stage using DuckDB.
     * Deduplicates rows on (cart_id, product_id).
     * Performs an idempotent UPSERT (ON CONFLICT DO UPDATE) for each row.
+    * Creates or replaces a Gold view summarising spend per user.
     * Prints a plain‑ASCII confirmation with the number of rows loaded.
     """
     # Load environment variables from .env
@@ -102,8 +103,20 @@ def load_cart_items() -> None:
     """
 
     # --------------------------------------------------------------------- #
-    # 5️⃣  Execute UPSERTs in PostgreSQL
+    # 5️⃣  Execute UPSERTs and create Gold view in PostgreSQL
     # --------------------------------------------------------------------- #
+    view_sql = """
+        CREATE OR REPLACE VIEW gold_user_spend_summary AS
+        SELECT
+            user_id,
+            COUNT(DISTINCT cart_id)          AS total_carts,
+            COUNT(*)                         AS total_line_items,
+            SUM(price * quantity)            AS gross_spend,
+            SUM(discounted_total)            AS net_discounted_spend
+        FROM silver_cart_items
+        GROUP BY user_id;
+    """
+
     with psycopg.connect(database_url) as conn:
         with conn.cursor() as cur:
             # Ensure table exists
@@ -112,6 +125,10 @@ def load_cart_items() -> None:
 
             # Perform the UPSERT for all rows
             cur.executemany(upsert_sql, rows)
+            conn.commit()
+
+            # Create or replace the Gold view
+            cur.execute(view_sql)
             conn.commit()
 
     # --------------------------------------------------------------------- #

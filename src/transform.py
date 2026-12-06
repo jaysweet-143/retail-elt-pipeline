@@ -1,4 +1,5 @@
 import duckdb
+from pathlib import Path
 
 def transform_carts() -> None:
     """
@@ -6,9 +7,12 @@ def transform_carts() -> None:
 
     Reads the raw bronze JSON file, unnests the nested ``products`` array
     into a flat line‑item table, filters out invalid rows, adds an
-    ingestion timestamp, and writes the result as a Parquet file to the
-    silver layer.
+    ingestion timestamp (taken from the source cart), and writes the
+    result as a Parquet file to the silver layer.
     """
+    # Ensure the output directory exists
+    Path("data/silver").mkdir(parents=True, exist_ok=True)
+
     # Connect to an in‑memory DuckDB instance
     con = duckdb.connect()
 
@@ -17,17 +21,17 @@ def transform_carts() -> None:
     copy_sql = f"""
         COPY (
             SELECT
-                carts.cart_id,
-                carts.user_id,
-                p.product_id,
+                carts.id AS cart_id,
+                carts.userId AS user_id,
+                carts.ingested_at AS ingested_at,
+                p.id AS product_id,
                 p.title,
                 p.price,
                 p.quantity,
-                p.discount_percentage,
-                p.discounted_total,
-                CURRENT_TIMESTAMP AS ingested_at
+                p.discountPercentage AS discount_percentage,
+                p.discountedTotal AS discounted_total
             FROM read_json('data/bronze/carts_raw.json') AS carts
-            LEFT JOIN UNNEST(carts.products) AS p
+            CROSS JOIN UNNEST(carts.products) AS p(id, title, price, quantity, discountPercentage, discountedTotal)
             WHERE p.quantity > 0 AND p.price > 0
         )
         TO 'data/silver/cart_items.parquet' (FORMAT PARQUET);

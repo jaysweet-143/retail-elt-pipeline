@@ -75,7 +75,8 @@ def ingest_carts() -> None:
     with OUTPUT_PATH.open("w", encoding="utf-8") as f:
         json.dump({"carts": processed_carts}, f, indent=2, ensure_ascii=False)
 
-    print(f"✅ Ingested {len(processed_carts)} carts to {OUTPUT_PATH}")
+    # Use plain ASCII text instead of an emoji for Windows compatibility
+    print(f"[OK] Ingested {len(processed_carts)} carts to {OUTPUT_PATH}")
 
 
 if __name__ == "__main__":

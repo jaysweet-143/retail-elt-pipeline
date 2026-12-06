@@ -1,6 +1,6 @@
 # Retail ELT Medallion Pipeline
 
-[![GitHub Actions Status](https://github.com/.github/workflows/ci.yml/badge.svg)](https://github.com)
+[![GitHub Actions Status](https://github.com/jaysweet-143/retail-elt-pipeline/actions/workflows/daily_elt.yml/badge.svg)](https://github.com/jaysweet-143/retail-elt-pipeline)
 
 A small, portfolio‑ready ETL/ELT project that demonstrates a **medallion architecture** (Bronze → Silver → Gold) using:
 

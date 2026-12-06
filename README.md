@@ -1,6 +1,6 @@
 # Retail ELT Medallion Pipeline
 
-[![Daily ELT](https://github.com)](https://github.com)
+[![Daily ELT](https://github.com/jaysweet-143/retail-elt-pipeline/actions/workflows/daily_elt.yml/badge.svg)](https://github.com/jaysweet-143/retail-elt-pipeline/actions/workflows/daily_elt.yml)
 
 A lightweight, cloud-automated **Medallion Architecture** (Bronze -> Silver -> Gold) ELT pipeline built with:
 
